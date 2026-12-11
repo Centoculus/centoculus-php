@@ -1,0 +1,27 @@
+name: Release
+
+# Packagist picks up new tags itself (GitHub hook of the package); this run
+# only makes sure a tag is green and creates the GitHub release.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - name: Tag matches Centoculus::VERSION
+        run: grep -q "VERSION = '${GITHUB_REF_NAME#v}'" src/Centoculus.php
+      - run: composer install --no-interaction --prefer-dist
+      - run: vendor/bin/phpunit
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
